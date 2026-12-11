@@ -6,11 +6,11 @@
 
 The inputs, rates and outcomes are synthetic. This AI-assisted portfolio project supports scenario analysis, not staffing forecasts, payroll decisions or individual SLA predictions.
 
-![Actual application screenshot: the desktop comparison with baseline and four plans, including paid hours, backlog and costs](docs/media/comparison-desktop.png)
+![Actual application screenshot: the desktop comparison with baseline and four plans, including paid hours, backlog and costs](comparison-desktop.png)
 
 ## Architecture at a glance
 
-![Local data flow from paired CSVs through validation, separate Python and JavaScript engines, and local downloads, with independent parity tests](docs/media/architecture.svg)
+![Local data flow from paired CSVs through validation, separate Python and JavaScript engines, and local downloads, with independent parity tests](architecture.svg)
 
 The app and CLI read the same schema; neither needs a live ticketing system. Use the browser for interactive comparisons and the Python CLI for reproducible reports. The browser version also shows the full weekly backlog path and its exact values in an accessible table.
 
@@ -27,12 +27,14 @@ The standalone file works offline. Imports are processed in browser memory witho
 
 | Local CSV | Exact header |
 | --- | --- |
-| [Workload template](templates/workload-template.csv) | `slot,arrivals,handle_minutes` |
-| [Staffing template](templates/staffing-template.csv) | `slot,analysts,minimum` (the `minimum` column is optional and its values may be blank) |
+| Workload template in the source ZIP | `slot,arrivals,handle_minutes` |
+| Staffing template in the source ZIP | `slot,analysts,minimum` (the `minimum` column is optional and its values may be blank) |
 
 Use UTF-8 comma-separated CSV and local Budapest timestamps such as `2026-03-02T10:00`. Inputs must list the same slots in increasing order without duplicates and contain every half-hour from 09:00 through 16:30 for every represented weekday; gaps between modeled weekdays are rejected. Weekends are closed. Each input is limited to 1 MiB and 320 rows (20 weekdays). Distinguish an observed zero workload from a missing row: the latter is invalid. The calendar deliberately does not infer holiday closures, Sunday work, shifts outside 09:00–17:00, or daylight-saving changes in shift policy.
 
 ## Run or modify the Python model
+
+Download the full source ZIP from [Releases](../../releases); it contains the source tree, both engines, test suites, CSV templates and synthetic fixtures.
 
 Python 3.10+; core functionality uses only the standard library. Run from the extracted project directory, with a new or empty output folder each time:
 
@@ -43,7 +45,7 @@ python workforce.py run --workload examples/workload.csv --staffing examples/sta
 python workforce.py run --help
 ```
 
-[Sample plan definitions](examples/plans.json) show the JSON format. A plan combines `add` edits (target slot, whole headcount, optional pay multiplier) and `move` edits (distinct source and target slots on the same day, whole headcount). Plan IDs are unique. The CLI accepts up to 30 plans and 64 edits per plan; the browser editor is capped at eight plans and 16 edits per plan to keep the comparison usable. The CLI's `summary.json` contains settings, diagnostics, comparisons and five stress cases. The interval CSVs include the baseline and plans that could be simulated, including those with flagged existing shortfalls. Invalid edits have diagnostics but no plan export.
+The sample plan definitions in `examples/plans.json` in the source ZIP show the JSON format. A plan combines `add` edits (target slot, whole headcount, optional pay multiplier) and `move` edits (distinct source and target slots on the same day, whole headcount). Plan IDs are unique. The CLI accepts up to 30 plans and 64 edits per plan; the browser editor is capped at eight plans and 16 edits per plan to keep the comparison usable. The CLI's `summary.json` contains settings, diagnostics, comparisons and five stress cases. The interval CSVs include the baseline and plans that could be simulated, including those with flagged existing shortfalls. Invalid edits have diagnostics but no plan export.
 
 ## Architecture and formulas
 
@@ -76,6 +78,6 @@ The browser suite is `tests/browser_v09.py`. It requires Python Playwright and l
 
 The delivered HTML has no runtime dependencies. The Python CLI uses the standard library only. Browser engines and axe-core are test-only and are not bundled. For the CLI, run with ordinary user permissions and a new or empty local output folder; reports are opened exclusively to avoid overwriting existing files.
 
-More views: [weekly backlog chart](docs/media/weekly-backlog.png) · [mobile verification view](docs/media/mobile-coverage.png). These are actual local Chromium captures of the synthetic demo, not concept art.
+More views: [weekly backlog chart](weekly-backlog.png) · [mobile verification view](mobile-coverage.png). These are actual local Chromium captures of the synthetic demo, not concept art.
 
-See [review/READINESS.md](review/READINESS.md) for what passed and what is unresolved. The [Hungarian quick start](KEZDES_HU.md) and [technical interview guide](INTERVIEW_GUIDE.md) are available here.
+See the [verification report](VERIFICATION.md) for what passed and what is unresolved. The [Hungarian quick start](KEZDES_HU.md) and [technical interview guide](INTERVIEW_GUIDE.md) are available here.

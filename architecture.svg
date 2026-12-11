@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="530" viewBox="0 0 1200 530" role="img" aria-labelledby="title description">
+  <title id="title">Workforce Planner architecture</title>
+  <desc id="description">Paired workload and staffing CSVs go through calendar and edit validation. Equivalent browser JavaScript and Python engines calculate backlog and labour cost, with independent parity checks. The browser displays and exports results locally, and the CLI writes files locally.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#466857"/></marker>
+    <style>
+    .t{font-family:system-ui,sans-serif;fill:#223931}.heading{font-weight:760;font-size:23px}.body{font-size:17px;fill:#36554a}.kicker{font:700 13px system-ui,sans-serif;letter-spacing:2px;fill:#466857}.arrow{fill:none;stroke:#466857;stroke-width:3;marker-end:url(#arrow)}.card{fill:#fffefa;stroke:#8da698;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1198" height="528" rx="28" fill="#f3f5ed" stroke="#c3cec1" stroke-width="2"/>
+  <text class="kicker" x="48" y="46">SERVICE DESK WORKFORCE PLANNER · ARCHITECTURE</text>
+  <text class="t" x="48" y="93" style="font-size:36px;font-weight:780">One model. Two local implementations.</text>
+  <g>
+    <rect class="card" x="48" y="141" width="250" height="111" rx="16"/>
+    <text class="kicker" x="70" y="169">01 / INPUTS</text>
+    <text class="t heading" x="70" y="200">Paired CSVs</text>
+    <text class="t body" x="70" y="229">Workload + staffing</text>
+    <rect class="card" x="48" y="273" width="250" height="111" rx="16"/>
+    <text class="kicker" x="70" y="301">02 / CONTROL</text>
+    <text class="t heading" x="70" y="332">Plan assumptions</text>
+    <text class="t body" x="70" y="361">Coverage, floors, pay, stress</text>
+  </g>
+  <path class="arrow" d="M298 198H344"/><path class="arrow" d="M298 329H323Q337 329 337 311V241Q337 236 344 236"/>
+  <rect class="card" x="349" y="141" width="252" height="243" rx="16"/>
+  <text class="kicker" x="372" y="172">03 / VALIDATE</text>
+  <text class="t heading" x="372" y="207">Align the calendar</text>
+  <text class="t body" x="372" y="239">Join slots exactly</text>
+  <text class="t body" x="372" y="269">Reject invalid rows and gaps</text>
+  <text class="t body" x="372" y="299">Check edits and floors</text>
+  <text class="t body" x="372" y="329">Simulate only valid edits</text>
+  <path class="arrow" d="M601 194H652"/><path class="arrow" d="M601 330H652"/>
+  <rect class="card" x="656" y="141" width="237" height="111" rx="16"/>
+  <text class="kicker" x="678" y="169">04 / BROWSER ENGINE</text>
+  <text class="t heading" x="678" y="200">JavaScript</text>
+  <text class="t body" x="678" y="229">Scaled-integer arithmetic</text>
+  <rect class="card" x="656" y="273" width="237" height="111" rx="16"/>
+  <text class="kicker" x="678" y="301">04 / CLI ENGINE</text>
+  <text class="t heading" x="678" y="332">Python</text>
+  <text class="t body" x="678" y="361">Decimal arithmetic</text>
+  <path class="arrow" d="M893 198H940"/><path class="arrow" d="M893 329H940"/>
+  <rect class="card" x="944" y="141" width="208" height="111" rx="16"/>
+  <text class="kicker" x="965" y="169">05 / LOCAL OUTPUT</text>
+  <text class="t heading" x="965" y="200">Browser view</text>
+  <text class="t body" x="965" y="229">Charts + JSON report</text>
+  <rect class="card" x="944" y="273" width="208" height="111" rx="16"/>
+  <text class="kicker" x="965" y="301">05 / LOCAL OUTPUT</text>
+  <text class="t heading" x="965" y="332">Command line</text>
+  <text class="t body" x="965" y="361">Interval CSVs + JSON</text>
+  <path d="M656 409H893" stroke="#466857" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="48" y="431" width="1104" height="55" rx="14" fill="#dceadb"/>
+  <text class="t" x="71" y="466" style="font-size:19px;font-weight:740">Independent verification:</text>
+  <text class="t body" x="334" y="466">workload conservation · paid hours and labour costs · Python ↔ JavaScript parity</text>
+</svg>
