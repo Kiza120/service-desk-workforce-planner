@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'sha256-TC2/96I/XDCqkgMQziuysJIj9M4ne84/J5/Mmny5OUQ=' 'sha256-lAhJf2RwiXjciMB7PqlLQpLM/QNxIfW33CzNGWDhEc0=' 'sha256-IRImF9VssbbHFhAQOs0BJC1UHb4Xhrd7ZSEGEpGEYFk='">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare service-desk workload, staffing edits, and costs on your device.">
+  <title>Workforce Planner · v0.9</title>
+  <style>
+:root{color-scheme:light;--bg:#f4efe6;--ink:#1f2421;--muted:#525952;--outline:#cfc6b6;--surface:#fffdf8;--accent:#8d3f1e;--accent-fill:#aa4c28;--green:#365e49;--tint:#eee1cc}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.53 system-ui,sans-serif}
+.frame{width:min(1110px,calc(100% - 2rem));margin-inline:auto}
+header{background:#242d27;color:#fff4db}
+.header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;font-size:.73rem;letter-spacing:.13em}
+.logo{font-size:.98rem;letter-spacing:0;font-weight:780}.logo span{color:#f3bb76;margin-right:.32rem}
+.skip{position:absolute;background:var(--surface);padding:.6rem;left:1rem;top:1rem;transform:translateY(-200%)}.skip:focus{transform:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.intro{padding:2.9rem 0 1.65rem;max-width:49rem}.intro>p:not(.eyebrow){font-size:clamp(1rem,2vw,1.22rem)}
+.eyebrow{letter-spacing:.13em;font-weight:800;font-size:.72rem;color:var(--accent);margin:0 0 .4rem}
+h1{font:700 clamp(3.2rem,9vw,6.6rem)/.95 Georgia,serif;letter-spacing:-.08em;margin:.2rem 0 .8rem}
+h2{font-size:1.04rem;line-height:1.2;margin:.1rem 0 .45rem}
+p{margin:.35rem 0;color:var(--muted)}
+.tags,.legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.45rem;margin:.9rem 0 0}
+.tags li{font-size:.75rem;font-weight:700;border:1px solid var(--outline);border-radius:2rem;padding:.19rem .55rem}
+.surface{background:var(--surface);border:1px solid var(--outline);border-radius:.68rem}
+.control{padding:1rem 1.15rem;border-top:4px solid var(--accent-fill)}.control p:not(.eyebrow){font-size:.88rem}
+fieldset{border:0;padding:0;margin:.8rem 0 .4rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+label{display:grid;gap:.2rem;font-size:.81rem;font-weight:750}
+button,select{font:inherit;color:var(--ink);border:1px solid var(--outline);min-height:44px;border-radius:.39rem;padding:.35rem .65rem;background:var(--surface)}
+select{width:100%;font-size:.92rem}
+button{color:white;background:var(--green);font-size:.83rem;font-weight:750;cursor:pointer;border-color:var(--green)}button.secondary{color:var(--ink);background:var(--surface);border-color:var(--outline)}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem}.scenario-note{margin-top:.65rem}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:.75rem 0}
+.metrics article{padding:.82rem 1rem;min-width:0}.metrics h2{color:var(--muted);font-size:.92rem}
+.metrics strong{font:700 clamp(1.7rem,4vw,2.7rem)/1 Georgia,serif;color:var(--green);font-variant-numeric:tabular-nums}.metrics p:last-child{font-size:.8rem}
+.clearance{padding:.75rem 1rem;color:var(--muted);font-size:.9rem}.clearance strong{color:var(--ink)}
+.chart{margin-top:.8rem;padding:1rem}.chart-head{display:flex;align-items:end;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.legend{gap:.65rem;font-size:.79rem;margin:0}.legend i{display:inline-block;width:.8rem;height:.8rem;vertical-align:-.08rem;border-radius:.12rem;margin-right:.25rem}
+.demand{background:var(--accent-fill)}.supply{background:var(--green)}
+#bars{height:180px;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:.18rem;border-bottom:1px solid var(--outline);margin:1rem 0 .35rem;padding-bottom:1.25rem}
+.bar-slot{position:relative;display:flex;justify-content:center;align-items:end;gap:7%;min-width:0;background:linear-gradient(to top,transparent calc(50% - 1px),var(--outline) 50%,transparent calc(50% + 1px))}
+.bar-slot.chosen{background:#f3e5cd;outline:1px solid #b38554;border-radius:.18rem}
+.bar-slot div{width:31%;border-radius:.15rem .15rem 0 0}
+.bar-slot span{position:absolute;top:100%;margin-top:.18rem;white-space:nowrap;font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.fineprint{font-size:.76rem}
+details summary{cursor:pointer;font-weight:750;padding:.3rem 0}.methods{padding:.7rem 1rem;margin-top:.7rem;font-size:.89rem}
+.chart details{border-top:1px solid var(--outline);margin-top:.7rem;padding-top:.4rem}
+.scroller{overflow-x:auto;margin-top:.35rem}
+table{width:100%;min-width:680px;border-collapse:collapse;font-size:.83rem;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--outline);padding:.45rem;text-align:right}td:first-child,th:first-child{text-align:left}thead th{color:var(--muted)}
+tr.chosen{background:#f3e5cd}footer{padding:1.2rem 0;font-size:.7rem;font-weight:750;letter-spacing:.11em;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:620px){.frame{width:calc(100% - 1rem)}.header{padding:.7rem 0}.header>span:last-child{display:none}.intro{padding-top:2rem}.metrics{grid-template-columns:1fr;gap:.42rem}.metrics article{padding:.56rem .8rem}#bars{height:135px}.bar-slot span{font-size:.58rem}}
+@media(max-width:390px){fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}}
+input[type=number]{font:inherit;color:var(--ink);border:1px solid var(--outline);width:100%;min-width:0;min-height:44px;border-radius:.39rem;padding:.35rem .65rem;background:var(--surface)}
+.settings{margin:.65rem 0;border-top:1px solid var(--outline);padding-top:.4rem}
+.comparison{padding:1rem;margin-top:.7rem}.comparison-table{min-width:1010px}.comparison-table th:first-child{min-width:8rem}
+#input-error,.not-available{color:#8e2d18}.bar-slot.donor,tr.donor{background:#e2eadc}
+.chart .legend{margin-top:.65rem}.chart-head label{min-width:10rem}
+.import{margin:0 0 .75rem;padding:.7rem 1rem}
+.import summary,.settings summary,.methods summary{cursor:pointer;font-weight:780}
+.privacy{background:#e2eadc;border-left:3px solid var(--green);padding:.55rem .65rem}
+.data-fields,.assumption-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.75rem 0}
+.data-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.data-fields input,.scenario-card input{max-width:100%;min-width:0}
+input[type=text],input[type=file]{font:inherit;width:100%;min-width:0}
+input[type=text]{min-height:44px;border:1px solid var(--outline);border-radius:.39rem;padding:.35rem .65rem;background:var(--surface);color:var(--ink)}
+.scenario-grid{display:grid;gap:.65rem;margin-top:.7rem}
+.scenario-card{border:1px solid var(--outline);border-radius:.5rem;padding:.7rem;background:#fbf6ed}
+.scenario-top{display:flex;gap:.55rem;align-items:end;justify-content:space-between}
+.scenario-top label{flex:1}
+.edit-grid{display:grid;grid-template-columns:1fr 1.65fr 1.65fr 1fr 1fr auto;gap:.45rem;align-items:end;padding:.55rem 0;border-bottom:1px solid var(--outline)}
+.edit-grid:last-of-type{margin-bottom:.5rem}.error{color:#8e2d18}
+.sensitivity-table td:first-child{text-align:left}.comparison-table{min-width:880px}
+.legend i{background:var(--series);width:1rem;height:.3rem;vertical-align:.14em}.legend li{font-weight:700}
+#week-chart{padding:.5rem 0}#week-chart svg{width:100%;height:auto;display:block;background:#fcf9f2;border:1px solid var(--outline);border-radius:.35rem}
+#week-chart svg text{font:13px system-ui,sans-serif;fill:var(--ink)}
+.methods li{margin:.45rem 0}code{overflow-wrap:anywhere}
+@media(max-width:850px){.edit-grid,.assumption-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.edit-grid,.assumption-grid,.data-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.scenario-top{align-items:end}.scenario-top button{max-width:45%}}
+.horizon-field{max-width:22rem;margin:.75rem 0 .25rem}
+.comparison-table{min-width:1180px}
+.stress-values{display:block;color:var(--muted);font-size:.73rem}
+#chart-data td.chosen{background:#f3e5cd}#chart-data td.donor{background:#e2eadc}
+/* Controls and keyboard focus need a visible contrast boundary, not the decorative card border. */
+:root{--control-line:#817464}
+button.secondary,select,input[type=number],input[type=text],input[type=file]{border:1px solid var(--control-line)}
+input[type=file]{min-height:44px;padding:.4rem;border-radius:.39rem;background:var(--surface)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#main:focus,#input-error:focus{outline:2px solid var(--accent);outline-offset:3px}
+.skip{z-index:10}
+label,.scenario-top label,.edit-grid>*{min-width:0}
+.scenario-top label{overflow-wrap:anywhere}
+#week-chart{overflow-x:auto}
+#week-chart svg{min-width:680px}
+@media(max-width:620px){
+  input[type=text],input[type=file],input[type=number],select{font-size:16px}
+  .data-fields{grid-template-columns:1fr}
+  .edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .edit-grid button{max-width:100%;overflow-wrap:anywhere}
+}
+@media(forced-colors:active){
+  .legend i{border:2px solid CanvasText}
+  .privacy{border-left-color:CanvasText}
+}
+
+/* Let all comparison columns fit on a wide desktop, without changing the mobile scrollers. */
+@media(min-width:1280px){.frame{width:min(1380px,calc(100% - 3rem))}}
+.comparison-table th:last-child,.comparison-table td:last-child{width:13%;overflow-wrap:anywhere}
+
+</style>
+  
+  
+  
+</head>
+<body>
+<a class="skip" href="#main">Skip to planner</a>
+<header><div class="frame header"><span class="logo"><span aria-hidden="true">▦</span> Workforce Planner <small>v0.9</small></span><span>PRIVATE / LOCAL SCENARIO LAB</span></div></header>
+<main id="main" class="frame" tabindex="-1">
+  <section class="intro">
+    <p class="eyebrow">01 / SERVICE DESK WORKFORCE PLANNING</p>
+    <h1>Staff the spike.</h1>
+    <p>Compare a fixed roster with named coverage plans. Track when work piles up, where a move takes capacity away, and what each plan costs.</p>
+    <ul class="tags"><li>Runs on this device</li><li>30-minute intervals</li><li>No live predictions</li></ul>
+  </section>
+  <noscript><p>JavaScript is required for local file import and scenario calculation.</p></noscript>
+  <p id="engine-error" role="alert" hidden>The planning data or calculation engine is unavailable. Reopen this page with its bundled files.</p>
+  <div id="planner" hidden>
+    <details class="surface import" open>
+      <summary>1. Choose workload and staffing data</summary>
+      <p class="privacy"><strong>Local-only:</strong> Both CSVs are read in this browser. The planner does not upload, transmit, or save your files. Reloading clears the session. A downloaded report contains your inputs: share it only with people allowed to see them.</p>
+      <p id="data-status" role="status" aria-live="polite"></p>
+      <div class="data-fields">
+        <label>Workload CSV <input id="workload-file" aria-describedby="csv-format" type="file" accept=".csv,text/csv,text/plain"></label>
+        <label>Staffing CSV <input id="staffing-file" aria-describedby="csv-format" type="file" accept=".csv,text/csv,text/plain"></label>
+      </div>
+      <p id="csv-format" class="fineprint">UTF-8 CSVs, up to 1 MiB each. Workload header: <code>slot,arrivals,handle_minutes</code>. Staffing header: <code>slot,analysts</code> (or add optional <code>minimum</code>). Slots must match, with a complete set of 30-minute slots for every modeled weekday.</p>
+      <div class="actions">
+        <button type="button" id="load-data" aria-describedby="reset-explanation">Use these files</button><button type="button" id="reset-data" class="secondary" aria-describedby="reset-explanation">Clear files and reset to demo</button>
+        <button type="button" id="workload-template" class="secondary">Download workload template</button>
+        <button type="button" id="staffing-template" class="secondary">Download staffing template</button>
+      </div>
+      <p id="reset-explanation" class="fineprint">Using a new pair of files or resetting replaces the current draft plans and assumptions.</p>
+      <p id="data-error" class="error" role="alert" tabindex="-1" hidden></p>
+    </details>
+    <section class="surface control" aria-labelledby="scenario-title">
+      <p class="eyebrow">02 / COVERAGE OPTIONS</p><h2 id="scenario-title">Build several plans</h2>
+      <p>Add coverage to a slot or move the same headcount from a different interval that day. Unavailable plans stay in the comparison with the reason.</p>
+      <form id="form" novalidate>
+        <label class="horizon-field">Compare through <select id="horizon"></select></label>
+        <p class="fineprint">The comparison uses cost, peak backlog and ending backlog through the selected date. A plan is dominated if another costs no more and has no worse backlog on both measures, with at least one improvement.</p>
+        <div id="scenarios" class="scenario-grid"></div>
+        <div class="actions"><button type="button" class="secondary" id="new-plan">Add a named plan</button></div>
+        <details class="settings">
+          <summary>Shared workload, capacity and pay assumptions</summary>
+          <div class="assumption-grid">
+            <label>Demand multiplier <input id="demandFactor" type="number" value="1" min=".01" max="10" step=".01"></label>
+            <label>Handle-time multiplier <input id="ahtFactor" type="number" value="1" min=".01" max="10" step=".01"></label>
+            <label>Occupancy (%) <input id="occupancyPct" type="number" value="85" min=".01" max="100" step=".01"></label>
+            <label>Shrinkage (%) <input id="shrinkagePct" type="number" value="20" min="0" max="100" step=".01"></label>
+            <label>Opening backlog (minutes) <input id="openingBacklog" type="number" value="0" min="0" max="10000000" step=".01"></label>
+            <label>Minimum staffing <input id="globalMin" type="number" value="1" min="0" max="10000" step="1"></label>
+            <label>Minimum at donor <input id="sourceFloor" type="number" value="1" min="0" max="10000" step="1"></label>
+            <label>Paid hourly rate (HUF) <input id="hourlyRate" type="number" value="5000" min="0" max="1000000" step=".01"></label>
+            <label>Overtime pay multiplier <input id="addPremium" type="number" value="1" min="1" max="10" step=".01"></label>
+          </div>
+          <p>Defaults are illustrative, not wage benchmarks. The multiplier applies only to extra paid coverage; a move can still shift backlog into the donor interval even if it leaves modeled wages unchanged.</p>
+        </details>
+        <div class="actions"><button type="submit">Update comparison</button><button type="button" class="secondary" id="adverse">Apply adverse assumptions</button><button type="button" class="secondary" id="standard">Restore default assumptions</button></div>
+        <p id="edit-status" class="fineprint" role="status" aria-live="polite"></p>
+        <p id="input-error" class="error" role="alert" tabindex="-1" hidden></p>
+      </form>
+    </section>
+    <p id="lead" class="clearance surface" role="status" aria-live="polite"></p>
+    <section class="surface comparison" aria-labelledby="results-title">
+      <p class="eyebrow">03 / OPERATIONS AND COST</p><h2 id="results-title">Compare the plans</h2>
+      <p>Backlogs are work minutes. Costs and paid hours cover the selected comparison horizon. Costs are in HUF.</p>
+      <div class="scroller" role="region" aria-label="Plan comparison table; scroll horizontally to see all columns" tabindex="0">
+        <table class="comparison-table">
+          <thead><tr><th scope="col">Plan</th><th scope="col">Feasibility</th><th scope="col">Peak backlog</th><th scope="col">Ending backlog</th><th scope="col">Below minimum</th><th scope="col">Paid hours</th><th scope="col">Staffing cost</th><th scope="col">Cost vs. base</th><th scope="col">Additional capacity minutes</th><th scope="col">Additional served minutes</th><th scope="col">Cost per extra served min</th><th scope="col">Dominated by</th></tr></thead>
+          <tbody id="comparison-rows"></tbody>
+        </table>
+      </div>
+      <h3>Edited slots and staffing floors</h3>
+      <p class="fineprint">The change and the baseline’s effect are shown per interval. Invalid changes are never applied; pre-existing shortfalls are reported, not silently filled.</p>
+      <div class="scroller" role="region" aria-label="Edited and below-floor slots" tabindex="0">
+        <table><thead><tr><th scope="col">Plan</th><th scope="col">Role</th><th scope="col">Interval</th><th scope="col">Analysts base → plan</th><th scope="col">Required floor</th><th scope="col">Backlog base → plan (min)</th></tr></thead><tbody id="edit-rows"></tbody></table>
+      </div>
+    </section>
+    <section class="chart surface" aria-labelledby="chart-title">
+      <div class="chart-head"><div><p class="eyebrow">04 / BACKLOG PATH</p><h2 id="chart-title">Interval-by-interval backlog</h2><p id="chart-subtitle"></p></div><label>Week <select id="week"></select></label></div>
+      <ul class="legend" id="chart-legend"></ul>
+      <div id="week-chart" class="scroller" role="region" aria-label="Weekly backlog chart; use arrow keys to scroll when needed" tabindex="0"></div>
+      <p class="fineprint">On narrow screens, scroll the chart horizontally or use the exact values below. Lines track the unfinished workload at each interval end on a common scale. Hollow circles mark targets, diamonds mark donors, and crosses mark staffing floor violations. Gaps between weekdays are closed hours, with backlog carried forward; they are not observations.</p>
+      <details>
+        <summary>Show accessible backlog values</summary>
+        <div id="chart-data" class="scroller" role="region" aria-label="Weekly interval backlog values" tabindex="0"></div>
+      </details>
+    </section>
+    <section class="surface comparison" aria-labelledby="sensitivity-title">
+      <p class="eyebrow">05 / WHAT IF INPUTS CHANGE?</p><h2 id="sensitivity-title">Sensitivity test</h2>
+      <p>One-factor changes start from the applied settings. The combined adverse case changes demand, handle time, occupancy and shrinkage together. These are stress tests, not probabilities.</p>
+      <div class="scroller" role="region" aria-label="Sensitivity comparison" tabindex="0">
+        <table class="sensitivity-table"><thead><tr><th scope="col">Test input</th><th scope="col">Plan</th><th scope="col">Feasibility</th><th scope="col">Peak backlog</th><th scope="col">Ending backlog</th><th scope="col">Cost (HUF)</th></tr></thead><tbody id="sensitivity-rows"></tbody></table>
+      </div>
+    </section>
+    <section class="surface comparison">
+      <p class="eyebrow">06 / SAVE YOUR COMPARISON</p><h2>Download local report</h2>
+      <p>Exports the applied inputs, assumptions, scenario edits, comparison and sensitivity outcomes, and model limitations as JSON.</p>
+      <div class="actions"><button type="button" id="download" disabled>Download report (.json)</button></div>
+    </section>
+    <details class="surface methods" open>
+      <summary>What the model does and doesn’t show</summary>
+      <ul id="limitations">
+        <li>Incoming work is ticket arrivals × average handle minutes, adjusted by the selected workload assumptions. Capacity is scheduled analysts × 30 minutes × (1 − shrinkage) × occupancy.</li>
+        <li>Unfinished work carries through the next modeled interval, including across closed hours and weekends, without overnight processing. Idle capacity is not banked.</li>
+        <li>Deterministic workload projection only. Does not estimate waiting time, individual SLAs, scheduling legality, or the probability of demand. Synthetic inputs are not staffing or wage benchmarks.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+<footer class="frame">SERVICE DESK ANALYTICS / LOCAL PORTFOLIO DEMONSTRATION</footer>
+<script>
+// Generated from the synthetic paired example CSVs.
+window.WORKFORCE_SAMPLE = {"slots":[{"slot":"2026-03-02T09:00","arrivals":6,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-02T09:30","arrivals":9,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-02T10:00","arrivals":15,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-02T10:30","arrivals":11,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-02T11:00","arrivals":10,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-02T11:30","arrivals":8,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-02T12:00","arrivals":6,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-02T12:30","arrivals":5,"handle_minutes":6.0,"analysts":2,"minimum":null},{"slot":"2026-03-02T13:00","arrivals":6,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-02T13:30","arrivals":8,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-02T14:00","arrivals":7,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-02T14:30","arrivals":8,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-02T15:00","arrivals":6,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-02T15:30","arrivals":5,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-02T16:00","arrivals":4,"handle_minutes":7.0,"analysts":2,"minimum":null},{"slot":"2026-03-02T16:30","arrivals":3,"handle_minutes":6.0,"analysts":2,"minimum":null},{"slot":"2026-03-03T09:00","arrivals":4,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-03T09:30","arrivals":7,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-03T10:00","arrivals":13,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-03T10:30","arrivals":9,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-03T11:00","arrivals":8,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-03T11:30","arrivals":6,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-03T12:00","arrivals":4,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-03T12:30","arrivals":3,"handle_minutes":6.0,"analysts":2,"minimum":null},{"slot":"2026-03-03T13:00","arrivals":4,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-03T13:30","arrivals":6,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-03T14:00","arrivals":5,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-03T14:30","arrivals":6,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-03T15:00","arrivals":4,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-03T15:30","arrivals":3,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-03T16:00","arrivals":2,"handle_minutes":7.0,"analysts":2,"minimum":null},{"slot":"2026-03-03T16:30","arrivals":1,"handle_minutes":6.0,"analysts":2,"minimum":null},{"slot":"2026-03-04T09:00","arrivals":5,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-04T09:30","arrivals":8,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-04T10:00","arrivals":14,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-04T10:30","arrivals":10,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-04T11:00","arrivals":9,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-04T11:30","arrivals":7,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-04T12:00","arrivals":5,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-04T12:30","arrivals":4,"handle_minutes":6.0,"analysts":2,"minimum":null},{"slot":"2026-03-04T13:00","arrivals":5,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-04T13:30","arrivals":7,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-04T14:00","arrivals":6,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-04T14:30","arrivals":7,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-04T15:00","arrivals":5,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-04T15:30","arrivals":4,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-04T16:00","arrivals":3,"handle_minutes":7.0,"analysts":2,"minimum":null},{"slot":"2026-03-04T16:30","arrivals":2,"handle_minutes":6.0,"analysts":2,"minimum":null},{"slot":"2026-03-05T09:00","arrivals":4,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-05T09:30","arrivals":7,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-05T10:00","arrivals":13,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-05T10:30","arrivals":9,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-05T11:00","arrivals":8,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-05T11:30","arrivals":6,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-05T12:00","arrivals":4,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-05T12:30","arrivals":3,"handle_minutes":6.0,"analysts":2,"minimum":null},{"slot":"2026-03-05T13:00","arrivals":4,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-05T13:30","arrivals":6,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-05T14:00","arrivals":5,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-05T14:30","arrivals":6,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-05T15:00","arrivals":4,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-05T15:30","arrivals":3,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-05T16:00","arrivals":2,"handle_minutes":7.0,"analysts":2,"minimum":null},{"slot":"2026-03-05T16:30","arrivals":1,"handle_minutes":6.0,"analysts":2,"minimum":null},{"slot":"2026-03-06T09:00","arrivals":3,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-06T09:30","arrivals":6,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-06T10:00","arrivals":12,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-06T10:30","arrivals":8,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-06T11:00","arrivals":7,"handle_minutes":8.0,"analysts":4,"minimum":null},{"slot":"2026-03-06T11:30","arrivals":5,"handle_minutes":7.0,"analysts":4,"minimum":null},{"slot":"2026-03-06T12:00","arrivals":3,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-06T12:30","arrivals":2,"handle_minutes":6.0,"analysts":2,"minimum":null},{"slot":"2026-03-06T13:00","arrivals":3,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-06T13:30","arrivals":5,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-06T14:00","arrivals":4,"handle_minutes":8.0,"analysts":3,"minimum":null},{"slot":"2026-03-06T14:30","arrivals":5,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-06T15:00","arrivals":3,"handle_minutes":7.0,"analysts":3,"minimum":null},{"slot":"2026-03-06T15:30","arrivals":2,"handle_minutes":6.0,"analysts":3,"minimum":null},{"slot":"2026-03-06T16:00","arrivals":1,"handle_minutes":7.0,"analysts":2,"minimum":null},{"slot":"2026-03-06T16:30","arrivals":0,"handle_minutes":6.0,"analysts":2,"minimum":null}]};
+
+</script>
+<script>
+/* Workforce Planner: pure, deterministic half-hour model for Node and the browser. */
+"use strict";
+((root,factory)=>{
+  const api=factory();
+  if(typeof module==="object"&&module.exports)module.exports=api;
+  else root.WORKFORCE_PLANNER=api;
+})(typeof globalThis==="object"?globalThis:this,()=>{
+  const DEFAULTS=Object.freeze({occupancyPct:85,shrinkagePct:20,minutesPerSlot:30,demandFactor:1,ahtFactor:1,openingBacklog:0,globalMin:1,sourceFloor:1,hourlyRate:5000,addPremium:1,currency:"HUF"});
+  const PRESETS=Object.freeze({standard:Object.freeze({occupancyPct:85,shrinkagePct:20,demandFactor:1,ahtFactor:1}),
+    adverse:Object.freeze({occupancyPct:75,shrinkagePct:30,demandFactor:1.2,ahtFactor:1.1})});
+  const LIMITS=Object.freeze({days:20,rows:320,csvBytes:1048576,plans:30,edits:64});
+  const EPS=1e-8;
+  const WORKLOAD_HEADER=["slot","arrivals","handle_minutes"];
+  const STAFFING_HEADER=["slot","analysts"];
+  const MINIMUM_HEADER=[...STAFFING_HEADER,"minimum"];
+  const slotTimes=Array.from({length:16},(_,i)=>String(9+(i>>1)).padStart(2,"0")+":"+(i%2?"30":"00"));
+
+  // CSV state machine: LF/CRLF/CR, escaped double quotes, embedded line breaks,
+  // optional initial UTF-8 BOM, exact header and consistent field counts.
+  function csvRows(csv,label="CSV"){
+    if(typeof csv!=="string"||new TextEncoder().encode(csv).length>LIMITS.csvBytes)
+      throw Error(label+" must be UTF-8 CSV up to "+LIMITS.csvBytes+" bytes.");
+    const source=csv.startsWith("\uFEFF")?csv.slice(1):csv;
+    if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufeff\ufffd]/u.test(source))throw Error(label+" contains invalid text.");
+    const rows=[];
+    let fields=[],field="",quoted=false,suffix=false,rowStarted=false;
+    const finishField=()=>{
+      if(fields.length>=3)throw Error(label+" record "+(rows.length+1)+" has the wrong number of columns.");
+      fields.push(field);field="";suffix=false;
+    };
+    const finishRow=(lineBreak=false)=>{
+      if(rowStarted||fields.length||field.length||suffix){
+        finishField();rows.push(fields);
+        if(rows.length>LIMITS.rows+1)throw Error(label+" exceeds "+LIMITS.rows+" intervals.");
+      }else if(lineBreak){rows.push([]);if(rows.length>LIMITS.rows+1)throw Error(label+" exceeds "+LIMITS.rows+" intervals.");}
+      fields=[];rowStarted=false;
+    };
+    for(let i=0;i<source.length;i++){
+      const ch=source[i];
+      if(quoted){
+        if(ch==='"'&&source[i+1]==='"'){field+='"';i++;}
+        else if(ch==='"'){quoted=false;suffix=true;}
+        else field+=ch;
+      }else if(ch===","||ch==="\n"||ch==="\r"){
+        if(ch===","){rowStarted=true;finishField();}
+        else{finishRow(true);if(ch==="\r"&&source[i+1]==="\n")i++;}
+      }else if(suffix)throw Error(label+": unexpected character after a quoted field (record "+(rows.length+1)+").");
+      else if(ch==='"'){
+        if(field!=="")throw Error(label+": quote within an unquoted field (record "+(rows.length+1)+").");
+        rowStarted=true;quoted=true;
+      }else{field+=ch;rowStarted=true;}
+    }
+    if(quoted)throw Error(label+": unterminated quoted field.");
+    finishRow();
+    return rows;
+  }
+
+  function table(csv,label,headers){
+    const records=csvRows(csv,label), actual=records.shift();
+    const header=headers.find(h=>h.length===actual?.length&&h.every((column,i)=>column===actual[i]));
+    if(!header)throw Error(label+" header must be "+headers.map(h=>h.join(",")).join(" or ")+".");
+    if(!records.length)throw Error(label+" needs at least one workday.");
+    const mapped=new Map();
+    for(const [index,row] of records.entries()){
+      if(row.length!==header.length)throw Error(label+" record "+(index+2)+" has the wrong number of columns.");
+      const record=Object.fromEntries(header.map((h,i)=>[h,row[i].trim()]));
+      if(mapped.size&&record.slot<=[...mapped.keys()].at(-1))throw Error(label+" intervals must be in increasing order without duplicates.");
+      mapped.set(record.slot,record);
+    }
+    return mapped;
+  }
+
+  function parseInputs(workloadCsv,staffingCsv){
+    const work=table(workloadCsv,"Workload CSV",[WORKLOAD_HEADER]);
+    const staffing=table(staffingCsv,"Staffing CSV",[STAFFING_HEADER,MINIMUM_HEADER]);
+    if(work.size!==staffing.size||[...work.keys()].some(slot=>!staffing.has(slot)))
+      throw Error("Workload and staffing CSVs must contain exactly the same intervals.");
+    const slots=[...work].map(([slot,record])=>{
+      const staff=staffing.get(slot);
+      return {slot,arrivals:parseNumber(record.arrivals,"Arrivals at "+slot,0,100000,true),
+        handle_minutes:parseNumber(record.handle_minutes,"Handle minutes at "+slot,.01,480),
+        analysts:parseNumber(staff.analysts,"Analysts at "+slot,0,10000,true),
+        minimum:!staff.minimum?null:parseNumber(staff.minimum,"Minimum at "+slot,0,10000,true)};
+    });
+    verifySlots(slots);
+    return slots;
+  }
+
+  function verifySlots(slots){
+    if(!Array.isArray(slots)||!slots.length||slots.length>LIMITS.rows)
+      throw Error("Supply 1–"+LIMITS.days+" entire workdays.");
+    const days=[];
+    for(const [index,r] of slots.entries()){
+      const match=/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(r.slot);
+      if(!match||match[2]!==slotTimes[index%16])
+        throw Error("Roster must contain every ordered half-hour slot from 09:00 to 16:30.");
+      if(!Number.isInteger(r.arrivals)||r.arrivals<0||r.arrivals>100000||!Number.isInteger(r.analysts)||r.analysts<0||r.analysts>10000||
+        !Number.isInteger(r.minimum??0)||(r.minimum??0)<0||(r.minimum??0)>10000||
+        !Number.isFinite(r.handle_minutes)||r.handle_minutes<.01||r.handle_minutes>480||Math.abs(r.handle_minutes*100-Math.round(r.handle_minutes*100))>EPS)
+        throw Error("Invalid roster workload or analyst count.");
+      const day=match[1],stamp=new Date(day+"T00:00:00Z");
+      if(day.startsWith("0000-")||!Number.isFinite(stamp.getTime())||stamp.toISOString().slice(0,10)!==day||[0,6].includes(stamp.getUTCDay()))
+        throw Error("Roster slots must be on valid weekdays.");
+      if(index%16===0){
+        if(days.length){
+          const expected=new Date(days.at(-1)+"T00:00:00Z");
+          do{expected.setUTCDate(expected.getUTCDate()+1);}while([0,6].includes(expected.getUTCDay()));
+          if(expected.toISOString().slice(0,10)!==day)throw Error("Roster has missing, duplicated, or unordered weekdays.");
+        }
+        days.push(day);
+      }else if(day!==days.at(-1))throw Error("Incomplete workday; all 16 slots are required.");
+    }
+    if(slots.length%16)throw Error("Incomplete workday; all 16 slots are required.");
+    return days;
+  }
+
+  function parseNumber(raw,label,min,max,integer=false){
+    const value=String(raw).trim();
+    if(value.length>16||!(integer?/^\d+$/:/^\d+(?:\.\d{1,2})?$/).test(value)||Number(value)<min||Number(value)>max)
+      throw Error(label+" must be "+(integer?"a whole number":"a number with at most two decimals")+" from "+min+" to "+max+".");
+    return Number(value);
+  }
+
+  function settings(input={}){
+    const out={...DEFAULTS,...input};
+    const specs={
+      occupancyPct:["Occupancy (%)",.01,100],shrinkagePct:["Shrinkage (%)",0,100],
+      demandFactor:["Demand multiplier",.01,10],ahtFactor:["Handle-time multiplier",.01,10],
+      openingBacklog:["Opening backlog (minutes)",0,1e7],globalMin:["Minimum staffing",0,10000,true],
+      sourceFloor:["Donor staffing floor",0,10000,true],hourlyRate:["Hourly rate",0,1e6],addPremium:["Addition premium",1,10]
+    };
+    for(const [k,spec] of Object.entries(specs))out[k]=parseNumber(out[k],...spec);
+    if(out.minutesPerSlot!==30)throw Error("This model uses 30-minute slots.");
+    if(typeof out.currency!=="string"||!/^[A-Z]{3}(?![\s\S])/.test(out.currency))throw Error("Currency must be a three-letter uppercase label, such as HUF.");
+    return out;
+  }
+
+  const record=raw=>raw!==null&&typeof raw==="object"&&!Array.isArray(raw);
+  const knownKeys=(obj,allowed)=>Object.keys(obj).every(k=>allowed.includes(k));
+  function plansInput(plans){
+    if(!Array.isArray(plans)||plans.length>LIMITS.plans)
+      throw Error("Supply at most "+LIMITS.plans+" named staffing plans.");
+    const seen=new Set();
+    return plans.map(plan=>{
+      if(!record(plan)||Object.keys(plan).length!==3||!knownKeys(plan,["id","name","edits"])||typeof plan.id!=="string"||
+          !/^[a-z][a-z0-9_-]{0,31}(?![\s\S])/.test(plan.id)||plan.id==="baseline")
+        throw Error("Every plan needs a unique identifier (lowercase, beginning with a letter; baseline is reserved).");
+      if(seen.has(plan.id))throw Error("Duplicate plan ID: "+plan.id+".");
+      const rawName=plan.name;
+      if(typeof rawName==="string"&&/[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff\ufeff]/u.test(rawName))
+        throw Error("Plan name must not contain control or direction-override characters.");
+      const name=typeof rawName==="string"?rawName.trim():"";
+      if(!name||[...name].length>80)throw Error("Each plan name must have 1–80 characters.");
+      seen.add(plan.id);
+      return {...plan,name};
+    });
+  }
+
+  function compilePlan(plan,slotsByTime,c){
+    const changes=new Map();
+    const seen=new Set(),edits=plan.edits;
+    if(!Array.isArray(edits)||edits.length<1||edits.length>LIMITS.edits)
+      return {changes,reasons:["plan must contain 1–"+LIMITS.edits+" edits"]};
+    const reasons=[];
+    for(const [index,edit] of edits.entries()){
+      try{
+        if(!record(edit))throw Error("must be an edit object");
+        const add=edit.type==="add",move=edit.type==="move";
+        if(add&&(!knownKeys(edit,["type","slot","analysts","premium"])||
+            !["slot","analysts"].every(k=>Object.hasOwn(edit,k))))
+          throw Error("add requires slot and analysts, with optional premium");
+        if(move&&(!knownKeys(edit,["type","source_slot","target_slot","analysts"])||Object.keys(edit).length!==4))
+          throw Error("move requires source_slot, target_slot and analysts");
+        if(!add&&!move)throw Error("type must be add or move");
+        const qty=edit.analysts;
+        if(!Number.isInteger(qty)||qty<1||qty>1000)throw Error("analysts must be an integer from 1 to 1000");
+        const targetSlot=add?edit.slot:edit.target_slot;
+        const sourceSlot=move?edit.source_slot:null;
+        const target=slotsByTime.get(targetSlot),source=slotsByTime.get(sourceSlot);
+        if(!target||move&&!source)throw Error("edit names a slot outside the modeled calendar");
+        if(move&&(sourceSlot===targetSlot||sourceSlot.slice(0,10)!==targetSlot.slice(0,10)))
+          throw Error("move requires distinct slots on the same day");
+        if(seen.has(targetSlot)||seen.has(sourceSlot))throw Error("conflicting coverage changes reuse a slot");
+        seen.add(targetSlot);
+        if(move)seen.add(sourceSlot);
+        if(target.analysts+qty<minimum(target,c))throw Error("target staffing after change is below the effective minimum");
+        const premium=add&&Object.hasOwn(edit,"premium") ? edit.premium : c.addPremium;
+        if(add&&typeof premium!=="number")throw Error("premium must be numeric, between 1 and 10");
+        if(add&&(!Number.isFinite(premium)||premium<1||premium>10||Math.abs(premium*100-Math.round(premium*100))>EPS))
+          throw Error("premium must be between 1 and 10 with up to 2 decimal places");
+        if(move){
+          const donorFloor=Math.max(minimum(source,c),c.sourceFloor);
+          if(source.analysts-qty<donorFloor)throw Error("source staffing after the move is below the effective floor");
+          changes.set(sourceSlot,{delta:-qty,extra:0,premium:1});
+        }
+        changes.set(targetSlot,{delta:qty,extra:add?qty:0,premium});
+      }catch(error){reasons.push("edit "+(index+1)+": "+error.message);}
+    }
+    return {changes,reasons};
+  }
+
+  const minimum=(row,c)=>Math.max(c.globalMin,row.minimum??0);
+  // All allowed inputs are exact at two decimals. Fixed-point accumulators preserve
+  // a half-cent (and smaller premium fractions), exact clearance, and near ties.
+  const MINUTE_TICKS=10000000000, COST_TICKS=20000;
+  const cents=n=>BigInt(Math.round(n*100));
+  const minutes=ticks=>Number(ticks)/MINUTE_TICKS;
+  const money=ticks=>Number(ticks)/COST_TICKS;
+  function projection(slots,c,changes=new Map()){
+    const occ=cents(c.occupancyPct),shrink=10000n-cents(c.shrinkagePct);
+    const demand=BigInt(Math.round(c.demandFactor*10000)),aht=BigInt(Math.round(c.ahtFactor*10000)),rate=cents(c.hourlyRate);
+    let backlog=cents(c.openingBacklog)*100000000n, peak=-1n, peakSlot=null;
+    let totalWork=0n,totalCapacity=0n,totalServed=0n,totalCost=0n,totalPaid=0,totalArrivals=0;
+    const days={},floorViolations=[];
+    const rows=slots.map(row=>{
+      const change=changes.get(row.slot),assigned=row.analysts+(change?.delta??0);
+      const slotMinimum=minimum(row,c);
+      const workload=BigInt(row.arrivals)*cents(row.handle_minutes)*demand*aht;
+      const paid=assigned*30;
+      const capacity=BigInt(paid)*shrink*occ*100n;
+      const opening=backlog,work=opening+workload,served=work<capacity?work:capacity;
+      backlog=work-served;
+      const premiumUnits=change?.extra?BigInt(change.extra)*(cents(change.premium)-100n):0n;
+      const cost=(BigInt(assigned)*100n+premiumUnits)*rate;
+      if(backlog>peak){peak=backlog;peakSlot=row.slot;}
+      if(assigned<slotMinimum)floorViolations.push(row.slot);
+      totalWork+=workload;totalCapacity+=capacity;totalServed+=served;totalCost+=cost;totalPaid+=paid;totalArrivals+=row.arrivals;
+      const day=row.slot.slice(0,10);
+      if(!Object.hasOwn(days,day))days[day]={peak:0,incoming:0,served:0,opening:minutes(opening),ending:0};
+      const d=days[day];
+      d.peak=Math.max(d.peak,minutes(backlog));d.incoming+=minutes(workload);d.served+=minutes(served);d.ending=minutes(backlog);
+      return {...row,analysts:assigned,baseline_analysts:row.analysts,minimum:slotMinimum,input_minimum:row.minimum??null,effective_minimum:slotMinimum,
+        assigned,workload:minutes(workload),capacity:minutes(capacity),backlog_in:minutes(opening),
+        served:minutes(served),backlog_out:minutes(backlog),paid_analyst_minutes:paid,staffing_cost:money(cost),
+        incoming_minutes:minutes(workload),capacity_minutes:minutes(capacity),backlog_in_minutes:minutes(opening),
+        served_minutes:minutes(served),backlog_out_minutes:minutes(backlog)};
+    });
+    const cost=money(totalCost), served=minutes(totalServed), incoming=minutes(totalWork);
+    const summary={cost,analyst_hours:totalPaid/60,peak_backlog:minutes(peak),peak_slot:peakSlot,ending_backlog:minutes(backlog),
+      total_served:served,total_incoming:incoming,clearance:rows.find(r=>r.backlog_out===0)?.slot??null,days,
+      floor_violations:floorViolations,
+      total_arrivals:totalArrivals,incoming_minutes:incoming,served_minutes:served,peak_backlog_minutes:minutes(peak),
+      peak_backlog_slot:peakSlot,ending_backlog_minutes:minutes(backlog),staffing_cost:cost,
+      coverage_violation_slots:floorViolations,paid_analyst_minutes:totalPaid,capacity_minutes:minutes(totalCapacity),
+      idle_capacity_minutes:minutes(totalCapacity-totalServed)};
+    return {rows,summary,exact:{cost:totalCost,peak,ending:backlog,capacity:totalCapacity,served:totalServed}};
+  }
+
+  const dominates=(a,b)=>a.cost<=b.cost&&a.peak<=b.peak&&a.ending<=b.ending&&
+    (a.cost<b.cost||a.peak<b.peak||a.ending<b.ending);
+  function trial(slots,c,plans){
+    const index=new Map(slots.map(r=>[r.slot,r]));
+    const active=c.horizon?slots.filter(r=>r.slot.slice(0,10)<=c.horizon):slots;
+    const baseline=projection(active,c);
+    const status=p=>p.summary.coverage_violation_slots.length?"coverage_violation":"feasible";
+    const baselineStatus=status(baseline);
+    const projections=plans.map(plan=>{
+      const {changes,reasons}=compilePlan(plan,index,c);
+      if(reasons.length)return {id:plan.id,name:plan.name,status:"infeasible",reasons,summary:null,rows:[],comparison:null};
+      const evaluated=projection(active,c,changes);
+      return {id:plan.id,name:plan.name,status:status(evaluated),reasons:[],...evaluated};
+    });
+    const candidates=[...(baselineStatus==="feasible"?[{id:"baseline",exact:baseline.exact}]:[]),
+      ...projections.filter(p=>p.status==="feasible")];
+    const results=projections.map(p=>{
+      if(!p.exact)return p;
+      const {exact,...plan}=p;
+      const dc=exact.cost-baseline.exact.cost,ds=exact.served-baseline.exact.served;
+      return {...plan,comparison:{
+        additional_paid_analyst_minutes:plan.summary.paid_analyst_minutes-baseline.summary.paid_analyst_minutes,
+        incremental_cost:money(dc),
+        additional_capacity_minutes:minutes(exact.capacity-baseline.exact.capacity),
+        additional_served_minutes:minutes(ds),
+        cost_per_additional_served_minute:ds>0n?money(dc)/minutes(ds):null,
+        dominated_by:plan.status==="feasible"?
+          candidates.filter(candidate=>candidate.id!==plan.id&&dominates(candidate.exact,exact)).map(candidate=>candidate.id):[]
+      }};
+    });
+    return {baseline:{status:baselineStatus,rows:baseline.rows,summary:baseline.summary},plans:results};
+  }
+
+  function validated(slots,config,plans){
+    const days=verifySlots(slots), c=settings(config);
+    if(c.horizon===undefined||c.horizon==="all")c.horizon=null;
+    if(c.horizon!==null&&!days.includes(c.horizon))throw Error("Choose a horizon workday present in the input.");
+    return {days,c,plans:plansInput(plans)};
+  }
+  function stressed(c){
+    const adj=(x,m,limit)=>Math.min(limit,Math.round(x*100)*m/10000);
+    const demandFactor=adj(c.demandFactor,120,10),ahtFactor=adj(c.ahtFactor,110,10),
+      occupancyPct=Math.max(.01,Math.round((c.occupancyPct-10)*100)/100),
+      shrinkagePct=Math.min(100,Math.round((c.shrinkagePct+10)*100)/100);
+    return [["demand_up",{demandFactor}],["aht_up",{ahtFactor}],["occupancy_down",{occupancyPct}],
+      ["shrinkage_up",{shrinkagePct}],["combined_adverse",{demandFactor,ahtFactor,occupancyPct,shrinkagePct}]];
+  }
+  function sensitivityAnalysis(slots,c,plans){
+    return stressed(c).map(([name,delta])=>{
+      const stress={...c,...delta},{baseline,plans:variants}=trial(slots,stress,plans);
+      return {case:name,settings:stress,baseline:baseline.summary,baseline_status:baseline.status,
+        plans:variants.map(({id,status,summary,comparison})=>({id,status,summary,comparison}))};
+    });
+  }
+  function evaluate(slots,config={},plans=[]){
+    const {c,days,plans:specs}=validated(slots,config,plans);
+    return {settings:c,days,...trial(slots,c,specs),sensitivity:sensitivityAnalysis(slots,c,specs)};
+  }
+  function sensitivity(slots,config={},plans=[]){
+    const {c,plans:specs}=validated(slots,config,plans);
+    return sensitivityAnalysis(slots,c,specs);
+  }
+  return {DEFAULTS,PRESETS,LIMITS,verifySlots,settings,parseInputs,evaluate,sensitivity};
+});
+
+</script>
+<script>
+"use strict";
+(()=>{
+  const get=id=>document.getElementById(id);
+  const set=(id,txt)=>{get(id).textContent=txt;};
+  const el=(tag,txt,cls)=>{
+    const node=document.createElement(tag);if(txt!=null)node.textContent=txt;
+    if(cls)node.className=cls;return node;
+  };
+  const error=(id,message="")=>{set(id,message);get(id).hidden=!message;};
+  const slotsOf=x=>Array.isArray(x)?x:x?.slots;
+  const core=window.WORKFORCE_PLANNER,sample=slotsOf(window.WORKFORCE_SAMPLE);
+  if(!sample?.length||!core?.evaluate||!core?.parseInputs){
+    set("engine-error","The planning data or calculation engine is unavailable. Reopen this page with its bundled files.");
+    get("engine-error").hidden=false;return;
+  }
+  const LIMIT=1024*1024,MAX_PLANS=8,MAX_EDITS=16;
+  const controls={demandFactor:1,ahtFactor:1,occupancyPct:85,shrinkagePct:20,openingBacklog:0,globalMin:1,sourceFloor:1,hourlyRate:5000,addPremium:1};
+  const adverse={demandFactor:1.2,ahtFactor:1.1,occupancyPct:75,shrinkagePct:30};
+  const palette=["#242d27","#a84b28","#315f85","#4e762e","#734b81","#8b551b","#7c4969","#416563","#78412d"];
+  const caseLabels={demand_up:"Demand +20%",aht_up:"Handle time +10%",occupancy_down:"Occupancy −10 pp",shrinkage_up:"Shrinkage +10 pp",combined_adverse:"Combined adverse"};
+  const displayLabels={demandFactor:"demand",demand_factor:"demand",ahtFactor:"handle time",aht_factor:"handle time",
+    occupancyPct:"occupancy",occupancy_pct:"occupancy",shrinkagePct:"shrinkage",shrinkage_pct:"shrinkage"};
+  const nfmt=new Intl.NumberFormat("en",{maximumFractionDigits:2});
+  const fmt=v=>v==null?"—":nfmt.format(Math.abs(v)<1e-8?0:v);
+  const signed=v=>v==null?"—":Math.abs(v)<1e-8?"0":(v>0?"+":"−")+fmt(Math.abs(v));
+  const isoDay=stamp=>stamp.slice(0,10);
+  const dayText=stamp=>new Intl.DateTimeFormat("en",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(isoDay(stamp)+"T00:00:00Z"));
+  const slotText=stamp=>stamp?dayText(stamp)+" "+stamp.slice(11,16):"—";
+  const makeOption=(label,value)=>new Option(label,value);
+  const pick=(obj,...keys)=>keys.map(k=>obj?.[k]).find(v=>v!=null);
+  const num=(obj,...keys)=>pick(obj,...keys);
+  const summary=plan=>plan?.summary??plan;
+  const rows=plan=>plan?.rows??[];
+  const plansOf=result=>result?.plans??result?.scenarios??[];
+  const workload=row=>num(row,"workload","incoming_minutes");
+  const backlog=row=>num(row,"backlog_out","backlog_out_minutes");
+  const headcount=row=>num(row,"assigned","analysts");
+  const good=plan=>!!plan&&!plan.error&&plan.status!=="infeasible"&&rows(plan).length>0;
+  const belowFloor=plan=>plan?.status==="coverage_violation"||floorViolations(summary(plan)).length>0;
+  const status=plan=>belowFloor(plan)?"Below minimum":good(plan)||plan?.status==="feasible"?"Feasible":"Not available";
+  const issues=plan=>plan?.error||(plan?.reasons??[]).join("; ")||"Plan unavailable.";
+  const money=s=>num(s,"staffing_cost","cost");
+  const peak=s=>num(s,"peak_backlog","peak_backlog_minutes");
+  const ending=s=>num(s,"ending_backlog","ending_backlog_minutes");
+  const floorViolations=s=>pick(s,"coverage_violation_slots","floor_violations")??[];
+  const planTitle=(plan,i)=>plan.name||plan.id||(i?"Plan "+i:"Baseline");
+  const labelled=(title,input)=>{
+    const label=el("label",title);label.append(input);return label;
+  };
+  const select=(options,value)=>{
+    const input=el("select");input.replaceChildren(...options.map(([label,option])=>makeOption(label,option)));
+    input.value=value;return input;
+  };
+  const button=(label,action)=>{
+    const b=el("button",label,"secondary");b.type="button";b.addEventListener("click",action);return b;
+  };
+  const number=(value,min,max,step="1")=>{
+    const input=el("input");input.type="number";input.value=value;input.min=min;input.max=max;input.step=step;return input;
+  };
+  let inputSlots=sample, sourceName="Synthetic demo", specs=[], nextId=1, cached=null, generation=0;
+
+  function demoPlans(data){
+    const sampleTimes=["2026-03-02T10:00","2026-03-02T11:30","2026-03-04T10:00","2026-03-06T16:30"];
+    if(data===sample&&sampleTimes.every(t=>data.some(r=>r.slot===t)))return [
+      {id:"monday-add",name:"Add Monday peak coverage",edits:[{type:"add",slot:sampleTimes[0],analysts:"1"}]},
+      {id:"monday-move",name:"Move existing Monday coverage",edits:[{type:"move",source_slot:sampleTimes[1],target_slot:sampleTimes[0],analysts:"1"}]},
+      {id:"late-add",name:"Add late Friday coverage",edits:[{type:"add",slot:sampleTimes[3],analysts:"1"}]},
+      {id:"two-day-coverage",name:"Add Monday and Wednesday peak coverage",edits:[{type:"add",slot:sampleTimes[0],analysts:"1"},{type:"add",slot:sampleTimes[2],analysts:"1"}]}
+    ];
+    const first=data[0].slot.slice(0,10);
+    const day=data.filter(r=>isoDay(r.slot)===first);
+    const target=day.reduce((best,row)=>!best||
+      row.arrivals*row.handle_minutes>best.arrivals*best.handle_minutes?row:best,null).slot;
+    const donor=day.find(row=>row.slot!==target&&row.slot.endsWith("09:30"))??day.find(row=>row.slot!==target);
+    return [
+      {id:"extra",name:"Add coverage",edits:[{type:"add",slot:target,analysts:"1"}]},
+      {id:"move",name:"Move coverage",edits:[{type:"move",source_slot:donor.slot,target_slot:target,analysts:"1"}]}
+    ];
+  }
+  function allDays(data){return [...new Set(data.map(r=>isoDay(r.slot)))];}
+  function populateHorizon(){
+    const choices=allDays(inputSlots);
+    get("horizon").replaceChildren(makeOption("All modeled dates","all"),...choices.map(d=>makeOption(dayText(d),d)));
+    get("horizon").value="all";
+  }
+  function slotOptions(){return inputSlots.map(row=>[slotText(row.slot),row.slot]);}
+  function defaultEdit(){return {type:"add",slot:inputSlots[0].slot,analysts:"1"};}
+  function markDraft(){
+    get("download").disabled=true;
+    set("edit-status","Draft changes: update comparison before downloading. The visible results are from the last applied settings.");
+  }
+  function focusOn(node){node?.focus?.();}
+  function renderEditors(focusKey){
+    const focusable=new Map();
+    const remember=(key,node)=>{focusable.set(key,node);return node;};
+    const options=slotOptions();
+    const targetSelect=(value,handler,filtered=options)=>{
+      const input=select(filtered,value);
+      input.addEventListener("change",()=>handler(input.value));return input;
+    };
+    get("scenarios").replaceChildren(...specs.map(plan=>{
+      const card=el("div",null,"scenario-card");
+      card.setAttribute("role","group");
+      card.setAttribute("aria-label",plan.name.trim()||"Unnamed plan");
+      const title=el("div",null,"scenario-top"),name=el("input");
+      name.type="text";name.value=plan.name;name.maxLength=80;remember(plan.id+":name",name);
+      name.addEventListener("input",()=>{
+        plan.name=name.value;card.setAttribute("aria-label",name.value.trim()||"Unnamed plan");
+      });
+      title.append(labelled("Plan name",name),button("Remove plan",()=>{
+        const index=specs.indexOf(plan);
+        specs=specs.filter(p=>p.id!==plan.id);
+        const adjacent=specs[Math.min(index,specs.length-1)];
+        renderEditors(adjacent?adjacent.id+":name":"new-plan");
+        calculate();
+      }));
+      card.append(title);
+      plan.edits.forEach((edit,index)=>{
+        const id=edit.type==="add"?edit.slot:edit.target_slot;
+        const row=el("div",null,"edit-grid"),key=plan.id+":"+index;
+        row.setAttribute("role","group");
+        row.setAttribute("aria-label","Change "+(index+1));
+        const type=select([["Add paid coverage","add"],["Move same-day coverage","move"]],edit.type);
+        remember(key+":type",type);
+        type.addEventListener("change",()=>{
+          const donor=inputSlots.find(r=>r.slot!==id&&isoDay(r.slot)===isoDay(id))?.slot;
+          plan.edits[index]=type.value==="add"?{type:"add",slot:id,analysts:edit.analysts}:
+            {type:"move",target_slot:id,source_slot:donor,analysts:edit.analysts};
+          markDraft();renderEditors(key+":type");
+        });
+        row.append(labelled("Change "+(index+1),type));
+        let donorSelect;
+        const target=targetSelect(id,value=>{
+          if(edit.type==="add")edit.slot=value;
+          else {
+            edit.target_slot=value;
+            if(edit.source_slot===value||isoDay(edit.source_slot)!==isoDay(value)){
+              edit.source_slot=inputSlots.find(r=>r.slot!==value&&isoDay(r.slot)===isoDay(value))?.slot;
+            }
+            // Keep the focused native target picker mounted while updating its dependent donor options.
+            const same=options.filter(([,stamp])=>stamp!==value&&isoDay(stamp)===isoDay(value));
+            donorSelect.replaceChildren(...same.map(([label,stamp])=>makeOption(label,stamp)));
+            donorSelect.value=edit.source_slot;
+          }
+        });
+        row.append(labelled("Target interval",target));
+        if(edit.type==="move"){
+          const same=options.filter(([,stamp])=>stamp!==id&&isoDay(stamp)===isoDay(id));
+          donorSelect=targetSelect(edit.source_slot,value=>edit.source_slot=value,same);
+          row.append(labelled("Donor interval",donorSelect));
+        }else row.append(el("span","No donor"));
+        const qty=number(edit.analysts,"1","1000");
+        qty.addEventListener("input",()=>edit.analysts=qty.value);
+        row.append(labelled("Analysts",qty));
+        if(edit.type==="add"){
+          const premium=number(edit.premium??"","1","10",".01");premium.placeholder="Use shared rate";
+          premium.addEventListener("input",()=>edit.premium=premium.value);
+          row.append(labelled("Pay multiplier",premium));
+        }else row.append(el("span","Same paid hours"));
+        row.append(button("Remove change",()=>{
+          plan.edits.splice(index,1);markDraft();
+          renderEditors(plan.edits.length?plan.id+":"+Math.min(index,plan.edits.length-1)+":type":plan.id+":add");
+        }));
+        card.append(row);
+      });
+      const add=button("Add change",()=>{
+        if(plan.edits.length<MAX_EDITS){
+          plan.edits.push(defaultEdit());markDraft();renderEditors(plan.id+":"+(plan.edits.length-1)+":type");
+        }
+      });
+      add.disabled=plan.edits.length>=MAX_EDITS;remember(plan.id+":add",add);
+      card.append(add);
+      return card;
+    }));
+    get("new-plan").disabled=specs.length>=MAX_PLANS;
+    if(focusKey)focusOn(focusKey==="new-plan"?get("new-plan"):focusable.get(focusKey));
+  }
+  function assumptions(){
+    return Object.fromEntries([...Object.keys(controls).map(k=>[k,get(k).value]),["horizon",get("horizon").value==="all"?undefined:get("horizon").value]]);
+  }
+  function fill(settings){for(const [k,v] of Object.entries(settings))if(k in controls)get(k).value=String(v);}
+  function planSpecs(){
+    return specs.map(p=>({id:p.id,name:p.name,edits:p.edits.map(e=>{
+      const raw={...e};
+      raw.analysts=raw.analysts===""?0:Number(raw.analysts);
+      if(raw.premium==="")delete raw.premium;
+      else if(raw.premium!=null)raw.premium=Number(raw.premium);
+      return raw;
+    })}));
+  }
+  function chartWeekKey(stamp){
+    const date=new Date(isoDay(stamp)+"T00:00:00Z");
+    date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
+    return date.toISOString().slice(0,10);
+  }
+  function renderWeek(){
+    if(!cached)return;
+    const series=cached.comparison.filter(good);
+    const active=get("week").value;
+    const anchor=rows(series[0]).filter(r=>chartWeekKey(r.slot)===active);
+    const labels=anchor.map(r=>r.slot);
+    if(!labels.length){get("week-chart").replaceChildren(el("p","No modeled intervals in this week."));return;}
+    const maps=series.map(plan=>new Map(rows(plan).map(row=>[row.slot,backlog(row)])));
+    const data=maps.map(map=>labels.map(stamp=>map.get(stamp)??0));
+    const marks=series.map(plan=>{
+      const sc=cached.sc.find(s=>s.id===plan.id);
+      const event=new Map();
+      for(const edit of sc?.edits??[]){
+        if(edit.type==="move"){event.set(edit.source_slot,["Donor"]);event.set(edit.target_slot,["Target"]);}
+        else event.set(edit.slot,["Target"]);
+      }
+      for(const stamp of floorViolations(summary(plan)))event.set(stamp,[...(event.get(stamp)??[]),"Below minimum"]);
+      return event;
+    });
+    const max=Math.max(1,...data.flat()),w=920,h=240,left=55,right=895,top=15,bottom=190;
+    const dayStarts=labels.map((stamp,i)=>i===0||isoDay(stamp)!==isoDay(labels[i-1])?i:-1).filter(i=>i>=0);
+    const x=i=>left+(right-left)*i/Math.max(1,labels.length-1);
+    const y=v=>bottom-(bottom-top)*v/max;
+    const svgEl=(tag,attrs,txt)=>{
+      const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+      for(const [key,val] of Object.entries(attrs))node.setAttribute(key,val);
+      if(txt!=null)node.textContent=txt;
+      return node;
+    };
+    const graphic=svgEl("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":"Backlog at the end of modeled intervals. Exact values are in the table below."});
+    for(let i=0;i<5;i++){
+      const v=max*i/4, p=y(v);
+      graphic.append(svgEl("line",{x1:left,y1:p,x2:right,y2:p,stroke:"#d6cdbf"}),svgEl("text",{x:left-7,y:p+4,"text-anchor":"end"},fmt(v)));
+    }
+    dayStarts.forEach(i=>{
+      graphic.append(svgEl("line",{x1:x(i),y1:top,x2:x(i),y2:bottom,stroke:"#cabfae","stroke-dasharray":"3 4"}));
+      graphic.append(svgEl("text",{x:x(i),y:bottom+24},dayText(labels[i])));
+    });
+    data.forEach((values,j)=>{
+      const col=palette[j];
+      for(const [k,start] of dayStarts.entries()){
+        const end=dayStarts[k+1]??labels.length;
+        const points=values.slice(start,end).map((v,i)=>x(start+i)+","+y(v)).join(" ");
+        graphic.append(svgEl("polyline",{points,fill:"none",stroke:col,"stroke-width":j===0?2:2.5,"stroke-dasharray":j===0?"6 4":j>1?[0,"","5 2","2 2","8 2","4 3","8 3 2 3","2 4","10 2"][j]:""}));
+      }
+      labels.forEach((stamp,i)=>{
+        for(const tag of marks[j].get(stamp)??[]){
+          const xx=x(i), yy=y(values[i]);
+          const attrs={stroke:col,"stroke-width":2,fill:"#fcf9f2"};
+          const node=tag==="Target"?svgEl("circle",{cx:xx,cy:yy,r:4,...attrs}):
+            tag==="Donor"?svgEl("polygon",{points:[xx+","+(yy-5),(xx+5)+","+yy,xx+","+(yy+5),(xx-5)+","+yy].join(" "),...attrs}):
+            svgEl("path",{d:"M"+(xx-4)+","+(yy-4)+"l8,8m-8,0l8,-8",...attrs});
+          graphic.append(node);
+        }
+      });
+    });
+    get("week-chart").replaceChildren(graphic);
+    const legend=get("chart-legend");legend.replaceChildren(...series.map((plan,j)=>{
+      const item=el("li"),key=el("i");key.style.setProperty("--series",palette[j]);key.setAttribute("aria-hidden","true");item.append(key,el("span",planTitle(plan,j)));return item;
+    }));
+    set("chart-subtitle","Week of "+dayText(active)+" · Work minutes at interval end");
+    const table=el("table"),head=el("thead"),tr=el("tr");
+    for(const text of ["Interval start",...series.map(planTitle)]){const th=el("th",text);th.scope="col";tr.append(th);}
+    head.append(tr);
+    const body=el("tbody");
+    labels.forEach((stamp,i)=>{
+      const row=el("tr"),th=el("th",slotText(stamp));th.scope="row";row.append(th);
+      for(const [j,values] of data.entries()){
+        const event=marks[j].get(stamp)??[];
+        const td=el("td",fmt(values[i])+(event.length?" ("+event.join("; ")+")":""));
+        if(event.length)td.className=event.includes("Below minimum")?"not-available":event.includes("Donor")?"donor":"chosen";
+        row.append(td);
+      }
+      body.append(row);
+    });
+    table.append(head,body);get("chart-data").replaceChildren(table);
+  }
+  function renderComparisons(result,applied){
+    const comparison=[{id:"baseline",name:"Baseline",...result.baseline},...plansOf(result)];
+    const byName=new Map(comparison.map((p,i)=>[p.id,planTitle(p,i)]));
+    const base=summary(result.baseline);
+    get("comparison-rows").replaceChildren(...comparison.map((plan,i)=>{
+      const tr=el("tr"),name=el("th",planTitle(plan,i));name.scope="row";tr.append(name);
+      if(!good(plan)){const td=el("td",issues(plan),"not-available");td.colSpan=11;tr.append(td);return tr;}
+      const s=summary(plan),c=plan.comparison??{};
+      const dom=pick(c,"dominated_by","dominatedBy")??pick(plan,"dominated_by","dominatedBy")??[];
+      const wage=money(s),baseWage=money(base),delta=num(c,"incremental_cost","incrementalCost")??(wage==null||baseWage==null?null:wage-baseWage);
+      const extraCapacity=num(c,"additional_capacity_minutes","additionalCapacityMinutes")??(i===0?0:null);
+      const extraServed=num(c,"additional_served_minutes","additionalServedMinutes")??(i===0?0:null);
+      const costRate=num(c,"cost_per_additional_served_minute","costPerAdditionalServedMinute");
+      for(const value of [status(plan),fmt(peak(s)),fmt(ending(s)),floorViolations(s).length,
+        fmt(num(s,"analyst_hours")??((num(s,"paid_analyst_minutes")??0)/60)),fmt(wage),signed(delta),
+        signed(extraCapacity),signed(extraServed),fmt(costRate),dom.map(id=>byName.get(id)??id).join(", ")||"—"]){
+        tr.append(el("td",value,value==="Below minimum"?"not-available":""));
+      }
+      return tr;
+    }));
+    const baselineMap=new Map(rows(result.baseline).map(r=>[r.slot,r]));
+    const edited=[];
+    for(const [index,plan] of comparison.entries()){
+      const sc=applied.find(s=>s.id===plan.id);
+      if(!good(plan))continue;
+      const actual=new Map(rows(plan).map(r=>[r.slot,r]));
+      const seen=new Set();
+      function add(role,stamp,isViolation){
+        const r=actual.get(stamp),b=baselineMap.get(stamp);
+        if(!r||!b)return;
+        seen.add(stamp);
+        const floor=Math.max(num(r,"effective_minimum","effective_floor","minimum_staffing","minimum","minimum_required")??0,
+          Number(cached.config.globalMin)||0,role==="Donor"?(Number(cached.config.sourceFloor)||0):0);
+        const tr=el("tr",null,isViolation?"not-available":role==="Donor"?"donor":"chosen");
+        for(const v of [planTitle(plan,index),role,slotText(stamp),fmt(headcount(b))+" → "+fmt(headcount(r)),fmt(floor),fmt(backlog(b))+" → "+fmt(backlog(r))])tr.append(el("td",v));
+        edited.push(tr);
+      }
+      for(const e of sc?.edits??[]){
+        if(e.type==="move"){add("Donor",e.source_slot,false);add("Target",e.target_slot,false);}
+        else add("Target",e.slot,false);
+      }
+      for(const stamp of floorViolations(summary(plan)))if(!seen.has(stamp))add("Below floor",stamp,true);
+    }
+    if(!edited.length){const tr=el("tr"),td=el("td","No edited or below-floor slots appear in the applied horizon.");td.colSpan=6;tr.append(td);edited.push(tr);}
+    get("edit-rows").replaceChildren(...edited);
+    return comparison;
+  }
+  function renderSensitivity(cases,comparison){
+    const names=new Map(comparison.map((p,i)=>[p.id,planTitle(p,i)]));
+    const table=[];
+    for(const c of cases??[]){
+      const key=c.case??c.name;
+      const title=caseLabels[key]??key??"Sensitivity";
+      const tooltip=Object.entries(c.settings??{}).filter(([k])=>k in displayLabels).map(([k,v])=>displayLabels[k]+" "+fmt(v)).join(", ");
+      for(const [i,p] of [c.baseline,...(c.plans??c.scenarios??[])].entries()){
+        const tr=el("tr"),s=summary(p);
+        const test=el("td",title);if(i===0&&tooltip)test.append(el("small",tooltip,"stress-values"));
+        tr.append(test,el("td",names.get(p?.id)??p?.name??(i===0?"Baseline":"Plan "+i)));
+        const label=i===0&&c.baseline_status==="coverage_violation"?"Below minimum":i===0&&floorViolations(s).length===0?"Feasible":status(p);
+        tr.append(el("td",label,label==="Below minimum"?"not-available":""));
+        if(!p||p.status==="infeasible"||p.error){
+          const td=el("td",issues(p),"not-available");td.colSpan=3;tr.append(td);
+        }else for(const v of [peak(s),ending(s),money(s)])tr.append(el("td",fmt(v)));
+        table.push(tr);
+      }
+    }
+    if(!table.length){const tr=el("tr"),td=el("td","Sensitivity results are unavailable.");td.colSpan=6;tr.append(td);table.push(tr);}
+    get("sensitivity-rows").replaceChildren(...table);
+  }
+  function calculate(){
+    const config=assumptions(),sc=planSpecs();
+    try{
+      const result=core.evaluate(inputSlots,config,sc);
+      if(!rows(result.baseline).length)throw Error("No baseline slots in the selected horizon.");
+      const cases=result.sensitivity??core.sensitivity?.(inputSlots,config,sc)??[];
+      cached={result,config,sc,cases,inputSlots,sourceName};
+      cached.comparison=renderComparisons(result,sc);
+      renderSensitivity(cases,cached.comparison);
+      const weeks=[...new Set(rows(result.baseline).map(r=>chartWeekKey(r.slot)))],previous=get("week").value;
+      get("week").replaceChildren(...weeks.map(week=>makeOption("Week of "+dayText(week),week)));
+      get("week").value=weeks.includes(previous)?previous:weeks[0];
+      renderWeek();
+      const feasible=cached.comparison.filter(p=>good(p)&&!belowFloor(p)).length;
+      const under=cached.comparison.filter(p=>good(p)&&belowFloor(p)).length;
+      const unavailable=cached.comparison.length-feasible-under;
+      set("lead",sourceName+" · "+rows(result.baseline).length+" intervals through "+dayText(rows(result.baseline).at(-1).slot)+
+        " · "+feasible+" feasible · "+under+" below minimum · "+unavailable+" unavailable.");
+      get("download").disabled=false;
+      error("input-error");set("edit-status","");
+    }catch(err){
+      get("download").disabled=true;
+      error("input-error",err.message+(cached?" Previous results are still shown; correct the inputs before exporting.":""));
+    }
+  }
+  function install(data,name){
+    inputSlots=data;sourceName=name;
+    specs=demoPlans(data);
+    populateHorizon();renderEditors();set("data-status","Using "+name.toLowerCase()+" · "+data.length+" aligned intervals.");
+    calculate();
+  }
+  function download(name,text,mime){
+    const link=el("a"),url=URL.createObjectURL(new Blob([text],{type:mime}));
+    link.href=url;link.download=name;
+    if(document.body?.append){link.hidden=true;document.body.append(link);}
+    link.click();link.remove?.();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  async function readFile(file){
+    if(file.size>LIMIT)throw Error("A CSV exceeds the 1 MiB file limit.");
+    try{return new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());}
+    catch(err){throw Error("A selected file could not be read as UTF-8 CSV.");}
+  }
+  get("load-data").addEventListener("click",async()=>{
+    error("data-error");
+    const token=++generation,w=get("workload-file").files?.[0],s=get("staffing-file").files?.[0];
+    if(!w||!s){error("data-error","Choose both the workload and staffing CSVs.");focusOn(!w?get("workload-file"):get("staffing-file"));return;}
+    try{
+      const [work,staff]=await Promise.all([readFile(w),readFile(s)]);
+      if(token!==generation)return;
+      const joined=slotsOf(core.parseInputs(work,staff));
+      if(!joined?.length)throw Error("The files contain no aligned intervals.");
+      // Test active assumptions before replacing the old data and resetting plan controls.
+      core.evaluate(joined,{},[]);
+      cached=null;
+      fill(controls);
+      install(joined,"Local CSVs");
+    }catch(err){
+      if(token===generation)error("data-error",err.message+" Previous data remains selected.");
+    }
+  });
+  get("reset-data").addEventListener("click",()=>{
+    generation++;
+    get("workload-file").value="";get("staffing-file").value="";
+    error("data-error");cached=null;
+    fill(controls);install(sample,"Synthetic demo");
+  });
+  get("workload-template").addEventListener("click",()=>download("workload-template.csv","slot,arrivals,handle_minutes\n"+sample.map(r=>[r.slot,r.arrivals,r.handle_minutes].join(",")).join("\n")+"\n","text/csv"));
+  get("staffing-template").addEventListener("click",()=>download("staffing-template.csv","slot,analysts,minimum\n"+sample.map(r=>[r.slot,r.analysts,""].join(",")).join("\n")+"\n","text/csv"));
+  get("new-plan").addEventListener("click",()=>{
+    if(specs.length>=MAX_PLANS)return;
+    const i=nextId++;
+    specs.push({id:"plan-"+i,name:"Plan "+i,edits:[defaultEdit()]});markDraft();renderEditors("plan-"+i+":name");
+  });
+  get("form").addEventListener("input",markDraft);
+  get("form").addEventListener("change",markDraft);
+  get("form").addEventListener("submit",event=>{
+    event.preventDefault();calculate();
+    if(!get("input-error").hidden)focusOn(get("input-error"));
+  });
+  get("adverse").addEventListener("click",()=>{fill(adverse);calculate();});
+  get("standard").addEventListener("click",()=>{fill(controls);calculate();});
+  get("week").addEventListener("change",renderWeek);
+  get("download").addEventListener("click",()=>{
+    if(!cached||get("download").disabled)return;
+    const report={version:"0.9",source:cached.sourceName,model:"Deterministic half-hour workload projection",
+      units:{backlog:"work minutes",currency:"HUF"},inputs:cached.inputSlots,scenario_edits:cached.sc,
+      settings:cached.result.settings??cached.config,
+      baseline:cached.result.baseline,plans:plansOf(cached.result),sensitivity:cached.cases,
+      limitations:Array.from(get("limitations").querySelectorAll("li"),li=>li.textContent)};
+    download("workforce-planner-v09-report.json",JSON.stringify(report,null,2)+"\n","application/json");
+  });
+  fill(controls);install(sample,"Synthetic demo");
+  get("planner").hidden=false;
+})();
+
+</script>
+</body>
+</html>
